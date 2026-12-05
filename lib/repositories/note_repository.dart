@@ -90,4 +90,22 @@ class NoteRepository {
       throw DataFailure.from(e);
     }
   }
+
+  /// One rating per person: the document id is noteId_uid, so a second call
+  /// by the same user replaces (updates) their earlier rating.
+  Future<void> setRating({
+    required String noteId,
+    required String userId,
+    required int stars,
+  }) async {
+    try {
+      await _db.collection('ratings').doc('${noteId}_$userId').set({
+        'noteId': noteId,
+        'userId': userId,
+        'stars': stars,
+      });
+    } catch (e) {
+      throw DataFailure.from(e);
+    }
+  }
 }

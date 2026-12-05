@@ -21,6 +21,10 @@ class AuthRepository {
 
   Stream<User?> authStateChanges() => _auth.authStateChanges();
 
+  /// Like authStateChanges, but also emits when the profile changes
+  /// (e.g. the display name being set right after sign-up).
+  Stream<User?> userChanges() => _auth.userChanges();
+
   User? get currentUser => _auth.currentUser;
 
   Future<void> signIn({required String email, required String password}) async {
@@ -49,6 +53,7 @@ class AuthRepository {
       final user = cred.user!;
       final name = displayName.trim();
       await user.updateDisplayName(name);
+      await user.reload();
       await _db
           .collection('users')
           .doc(user.uid)

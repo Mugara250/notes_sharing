@@ -16,6 +16,7 @@ class NoteCard extends StatelessWidget {
     required this.ratingCount,
     this.thumbnailUrl,
     this.onTap,
+    this.rank,
   });
 
   final String title;
@@ -26,6 +27,9 @@ class NoteCard extends StatelessWidget {
   final int ratingCount;
   final String? thumbnailUrl;
   final VoidCallback? onTap;
+
+  /// Optional 1-based rank shown as a badge (Top Notes).
+  final int? rank;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,19 @@ class NoteCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (rank != null) ...[
+                CircleAvatar(
+                  radius: Spacing.lg,
+                  backgroundColor: scheme.primaryContainer,
+                  child: Text(
+                    '$rank',
+                    style: text.labelLarge?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: Spacing.md),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

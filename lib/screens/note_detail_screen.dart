@@ -170,6 +170,8 @@ class _Content extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: Spacing.lg),
+        _RatingCard(ranked: ranked),
         const SizedBox(height: Spacing.xl),
         SelectableText(note.body, style: theme.textTheme.bodyLarge),
       ],
@@ -255,6 +257,87 @@ class _GalleryState extends State<_Gallery> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The signed-in user's own rating: tap a star to rate or change it.
+class _RatingCard extends StatefulWidget {
+  const _RatingCard({required this.ranked});
+
+  final RankedNote ranked;
+
+  @override
+  State<_RatingCard> createState() => _RatingCardState();
+}
+
+class _RatingCardState extends State<_RatingCard> {
+  bool _saving = false; // ephemeral: blocks double taps
+
+  Future<void> _rate(int stars, String uid) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    final note = widget.ranked.note;
+    final error = await context.read<NotesState>().rate(
+      noteId: note.id,
+      authorId: note.authorId,
+      userId: uid,
+      stars: stars,
+    );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(error ?? 'Thanks! You rated this $stars★.')),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final uid = context.read<AuthState>().currentUser?.uid;
+    final note = widget.ranked.note;
+    final isOwn = uid == null || note.authorId == uid;
+    final mine = uid == null
+        ? null
+        : context.watch<NotesState>().ratingBy(note.id, uid);
+
+    final String message;
+    if (isOwn) {
+      message = "You can't rate your own note.";
+    } else if (mine == null) {
+      message = 'Tap a star to rate this note.';
+    } else {
+      message = 'You rated this $mine★. Tap a star to change it.';
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Your rating', style: theme.textTheme.titleMedium),
+            const SizedBox(height: Spacing.md),
+            Opacity(
+              opacity: isOwn ? 0.5 : 1,
+              child: StarRating(
+                value: (mine ?? 0).toDouble(),
+                size: 36,
+                onChanged: isOwn || _saving ? null : (s) => _rate(s, uid),
+              ),
+            ),
+            const SizedBox(height: Spacing.sm),
+            Text(
+              message,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

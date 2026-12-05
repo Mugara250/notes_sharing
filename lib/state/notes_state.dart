@@ -33,16 +33,8 @@ class NotesState extends ChangeNotifier {
       _error == null && !(_notesLoaded && _ratingsLoaded && _reportsLoaded);
   String? get error => _error;
 
-  /// Non-hidden notes of a course, best score first, optionally for one week.
-  List<RankedNote> notesForCourse(String courseId, {int? week}) {
-    final list = _ranked
-        .where(
-          (r) =>
-              !r.hidden &&
-              r.note.courseId == courseId &&
-              (week == null || r.note.week == week),
-        )
-        .toList();
+  static List<RankedNote> _bestFirst(Iterable<RankedNote> notes) {
+    final list = notes.toList();
     list.sort((a, b) {
       final byScore = b.score.compareTo(a.score);
       return byScore != 0
@@ -50,6 +42,47 @@ class NotesState extends ChangeNotifier {
           : b.note.createdAt.compareTo(a.note.createdAt);
     });
     return list;
+  }
+
+  /// Non-hidden notes of a course, best score first, optionally for one week.
+  List<RankedNote> notesForCourse(String courseId, {int? week}) {
+    return _bestFirst(
+      _ranked.where(
+        (r) =>
+            !r.hidden &&
+            r.note.courseId == courseId &&
+            (week == null || r.note.week == week),
+      ),
+    );
+  }
+
+  /// All non-hidden notes across all courses, best score first.
+  List<RankedNote> get topNotes => _bestFirst(_ranked.where((r) => !r.hidden));
+
+  /// The stars [userId] gave [noteId], or null if they have not rated it.
+  int? ratingBy(String noteId, String userId) {
+    for (final r in _ratings) {
+      if (r.noteId == noteId && r.userId == userId) return r.stars;
+    }
+    return null;
+  }
+
+  /// Saves (or changes) the user's rating. Returns null on success,
+  /// otherwise a friendly error message.
+  Future<String?> rate({
+    required String noteId,
+    required String authorId,
+    required String userId,
+    required int stars,
+  }) async {
+    if (userId == authorId) return "You can't rate your own note.";
+    if (stars < 1 || stars > 5) return 'Choose between 1 and 5 stars.';
+    try {
+      await _repo.setRating(noteId: noteId, userId: userId, stars: stars);
+      return null;
+    } on DataFailure catch (e) {
+      return e.message;
+    }
   }
 
   /// A note by id (hidden or not), or null if it does not exist (any more).

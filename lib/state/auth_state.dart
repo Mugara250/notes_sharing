@@ -14,6 +14,7 @@ class AuthState extends ChangeNotifier {
   bool get busy => _busy;
   String? get error => _error;
   User? get currentUser => _repo.currentUser;
+  Stream<User?> get userChanges => _repo.userChanges();
   Stream<User?> get authStateChanges => _repo.authStateChanges();
 
   /// Returns true on success; otherwise [error] holds a friendly message.
