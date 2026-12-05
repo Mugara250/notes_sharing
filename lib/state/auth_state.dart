@@ -21,11 +21,13 @@ class AuthState extends ChangeNotifier {
       _run(() => _repo.signIn(email: email, password: password));
 
   Future<bool> signUp(String displayName, String email, String password) =>
-      _run(() => _repo.signUp(
-            displayName: displayName,
-            email: email,
-            password: password,
-          ));
+      _run(
+        () => _repo.signUp(
+          displayName: displayName,
+          email: email,
+          password: password,
+        ),
+      );
 
   Future<void> signOut() => _repo.signOut();
 

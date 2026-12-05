@@ -13,8 +13,8 @@ class AuthFailure implements Exception {
 
 class AuthRepository {
   AuthRepository({FirebaseAuth? auth, FirebaseFirestore? firestore})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _db = firestore ?? FirebaseFirestore.instance;
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
@@ -49,9 +49,15 @@ class AuthRepository {
       final user = cred.user!;
       final name = displayName.trim();
       await user.updateDisplayName(name);
-      await _db.collection('users').doc(user.uid).set(
-            AppUser(uid: user.uid, displayName: name, email: email.trim())
-                .toMap(),
+      await _db
+          .collection('users')
+          .doc(user.uid)
+          .set(
+            AppUser(
+              uid: user.uid,
+              displayName: name,
+              email: email.trim(),
+            ).toMap(),
           );
     } on FirebaseAuthException catch (e) {
       throw AuthFailure(_messageFor(e.code));

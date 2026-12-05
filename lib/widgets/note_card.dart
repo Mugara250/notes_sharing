@@ -78,31 +78,32 @@ class NoteCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (thumbnailUrl != null) ...[
-                const SizedBox(width: Spacing.md),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(Spacing.md),
-                  child: CachedNetworkImage(
-                    imageUrl: thumbnailUrl!,
-                    width: 72,
-                    height: 72,
-                    fit: BoxFit.cover,
-                    placeholder: (_, _) =>
-                        ColoredBox(color: scheme.surfaceContainerHighest),
-                    errorWidget: (_, _, _) => ColoredBox(
-                      color: scheme.surfaceContainerHighest,
-                      child: Icon(
-                        Icons.broken_image_rounded,
-                        color: scheme.outline,
-                      ),
-                    ),
-                  ),
+              const SizedBox(width: Spacing.md),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(Spacing.md),
+                child: SizedBox(
+                  width: 72,
+                  height: 72,
+                  child: thumbnailUrl == null
+                      ? _placeholder(scheme, Icons.image_rounded)
+                      : CachedNetworkImage(
+                          imageUrl: thumbnailUrl!,
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) => _placeholder(scheme, null),
+                          errorWidget: (_, _, _) =>
+                              _placeholder(scheme, Icons.broken_image_rounded),
+                        ),
                 ),
-              ],
+              ),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _placeholder(ColorScheme scheme, IconData? icon) => ColoredBox(
+    color: scheme.surfaceContainerHighest,
+    child: icon == null ? null : Icon(icon, color: scheme.outline),
+  );
 }

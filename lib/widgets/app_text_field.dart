@@ -45,8 +45,7 @@ class _AppTextFieldState extends State<AppTextField> {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       decoration: InputDecoration(
         labelText: widget.label,
-        prefixIcon:
-            widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
+        prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon),
         suffixIcon: widget.obscure
             ? IconButton(
                 tooltip: _hidden ? 'Show password' : 'Hide password',

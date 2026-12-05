@@ -1,0 +1,53 @@
+import '../models/note.dart';
+import '../models/ranked_note.dart';
+import '../models/rating.dart';
+import '../models/report.dart';
+
+const double defaultGlobalAverage = 3.5;
+const int priorWeight = 5;
+
+/// C: average of all ratings, or 3.5 when there are none.
+double globalAverage(List<Rating> ratings) {
+  if (ratings.isEmpty) return defaultGlobalAverage;
+  return ratings.fold<int>(0, (s, r) => s + r.stars) / ratings.length;
+}
+
+/// score = (v/(v+5))*avg + (5/(v+5))*C
+double bayesianScore({
+  required double avg,
+  required int v,
+  required double c,
+}) => (v / (v + priorWeight)) * avg + (priorWeight / (v + priorWeight)) * c;
+
+/// Computes avg, count, score and report count for every note.
+List<RankedNote> rankNotes(
+  List<Note> notes,
+  List<Rating> ratings,
+  List<Report> reports,
+) {
+  final c = globalAverage(ratings);
+  final sums = <String, int>{};
+  final counts = <String, int>{};
+  for (final r in ratings) {
+    sums[r.noteId] = (sums[r.noteId] ?? 0) + r.stars;
+    counts[r.noteId] = (counts[r.noteId] ?? 0) + 1;
+  }
+  final reportCounts = <String, int>{};
+  for (final r in reports) {
+    reportCounts[r.noteId] = (reportCounts[r.noteId] ?? 0) + 1;
+  }
+  return [
+    for (final n in notes)
+      () {
+        final v = counts[n.id] ?? 0;
+        final avg = v == 0 ? 0.0 : sums[n.id]! / v;
+        return RankedNote(
+          note: n,
+          average: avg,
+          count: v,
+          score: bayesianScore(avg: avg, v: v, c: c),
+          reportCount: reportCounts[n.id] ?? 0,
+        );
+      }(),
+  ];
+}
