@@ -59,6 +59,38 @@ class NotesState extends ChangeNotifier {
   /// All non-hidden notes across all courses, best score first.
   List<RankedNote> get topNotes => _bestFirst(_ranked.where((r) => !r.hidden));
 
+  /// Every note by [authorId], hidden or not, newest first.
+  List<RankedNote> notesByAuthor(String authorId) {
+    final list = _ranked.where((r) => r.note.authorId == authorId).toList();
+    list.sort((a, b) => b.note.createdAt.compareTo(a.note.createdAt));
+    return list;
+  }
+
+  bool hasReported(String noteId, String userId) =>
+      _reports.any((r) => r.noteId == noteId && r.userId == userId);
+
+  /// Reports a note as wrong. Returns null on success, otherwise a message.
+  /// Nothing is written if the user already reported it or wrote it.
+  Future<String?> report({
+    required String noteId,
+    required String authorId,
+    required String userId,
+    required String reason,
+  }) async {
+    if (userId == authorId) return "You can't report your own note.";
+    if (hasReported(noteId, userId)) return 'You already reported this note.';
+    try {
+      await _repo.setReport(
+        noteId: noteId,
+        userId: userId,
+        reason: reason.trim(),
+      );
+      return null;
+    } on DataFailure catch (e) {
+      return e.message;
+    }
+  }
+
   /// The stars [userId] gave [noteId], or null if they have not rated it.
   int? ratingBy(String noteId, String userId) {
     for (final r in _ratings) {

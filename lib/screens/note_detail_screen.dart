@@ -14,6 +14,7 @@ import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/star_rating.dart';
 import 'photo_viewer_screen.dart';
+import 'report_dialog.dart';
 import 'share_note_screen.dart';
 
 /// Live view of one note, looked up by id so edits show up immediately.
@@ -25,9 +26,15 @@ class NoteDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<NotesState>();
-    final ranked = state.rankedNote(noteId);
     final uid = context.read<AuthState>().currentUser?.uid;
+    final found = state.rankedNote(noteId);
+    // Hidden notes are only visible to their author.
+    final ranked =
+        found != null && (!found.hidden || found.note.authorId == uid)
+        ? found
+        : null;
     final isAuthor = ranked != null && ranked.note.authorId == uid;
+    final canReport = ranked != null && uid != null && !isAuthor;
 
     return Scaffold(
       appBar: AppBar(
@@ -45,6 +52,24 @@ class NoteDetailScreen extends StatelessWidget {
               onPressed: () => _delete(context, ranked.note),
             ),
           ],
+          if (canReport)
+            PopupMenuButton<String>(
+              tooltip: 'More',
+              icon: const Icon(Icons.more_vert_rounded),
+              onSelected: (_) => _report(context, ranked.note),
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'report',
+                  child: Row(
+                    children: [
+                      Icon(Icons.flag_rounded),
+                      SizedBox(width: Spacing.md),
+                      Text('Report as wrong'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
       body: _body(context, state, ranked),
@@ -63,6 +88,33 @@ class NoteDetailScreen extends StatelessWidget {
       );
     }
     return _Content(ranked: ranked);
+  }
+
+  Future<void> _report(BuildContext context, Note note) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final notes = context.read<NotesState>();
+    final uid = context.read<AuthState>().currentUser?.uid;
+    if (uid == null) return;
+    void say(String m) => messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(m)));
+
+    if (notes.hasReported(note.id, uid)) {
+      say('You already reported this note.');
+      return;
+    }
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const ReportDialog(),
+    );
+    if (reason == null) return; // cancelled
+    final error = await notes.report(
+      noteId: note.id,
+      authorId: note.authorId,
+      userId: uid,
+      reason: reason,
+    );
+    say(error ?? 'Thanks. Your report was sent.');
   }
 
   Future<void> _edit(BuildContext context, Note note) async {

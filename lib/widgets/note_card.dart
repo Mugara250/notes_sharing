@@ -17,6 +17,7 @@ class NoteCard extends StatelessWidget {
     this.thumbnailUrl,
     this.onTap,
     this.rank,
+    this.hiddenForReview = false,
   });
 
   final String title;
@@ -30,6 +31,9 @@ class NoteCard extends StatelessWidget {
 
   /// Optional 1-based rank shown as a badge (Top Notes).
   final int? rank;
+
+  /// Shows a "Hidden for review" badge (author's own hidden notes).
+  final bool hiddenForReview;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +96,36 @@ class NoteCard extends StatelessWidget {
                         ),
                       ],
                     ),
+                    if (hiddenForReview) ...[
+                      const SizedBox(height: Spacing.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Spacing.sm,
+                          vertical: Spacing.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.errorContainer,
+                          borderRadius: BorderRadius.circular(Spacing.sm),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.visibility_off_rounded,
+                              size: Spacing.lg,
+                              color: scheme.onErrorContainer,
+                            ),
+                            const SizedBox(width: Spacing.xs),
+                            Text(
+                              'Hidden for review',
+                              style: text.labelSmall?.copyWith(
+                                color: scheme.onErrorContainer,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

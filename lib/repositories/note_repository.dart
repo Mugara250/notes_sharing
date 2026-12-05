@@ -108,4 +108,21 @@ class NoteRepository {
       throw DataFailure.from(e);
     }
   }
+
+  /// Report id is noteId_uid, so each person can report a note only once.
+  Future<void> setReport({
+    required String noteId,
+    required String userId,
+    required String reason,
+  }) async {
+    try {
+      await _db.collection('reports').doc('${noteId}_$userId').set({
+        'noteId': noteId,
+        'userId': userId,
+        'reason': reason,
+      });
+    } catch (e) {
+      throw DataFailure.from(e);
+    }
+  }
 }
