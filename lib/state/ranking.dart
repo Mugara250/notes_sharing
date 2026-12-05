@@ -25,7 +25,11 @@ List<RankedNote> rankNotes(
   List<Rating> ratings,
   List<Report> reports,
 ) {
-  final c = globalAverage(ratings);
+  // Ratings of deleted notes must not influence C.
+  final ids = {for (final n in notes) n.id};
+  final c = globalAverage(
+    ratings.where((r) => ids.contains(r.noteId)).toList(),
+  );
   final sums = <String, int>{};
   final counts = <String, int>{};
   for (final r in ratings) {

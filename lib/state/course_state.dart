@@ -21,6 +21,13 @@ class CourseState extends ChangeNotifier {
   bool get loading => _loading;
   String? get error => _error;
 
+  Course? byId(String id) {
+    for (final c in _courses) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+
   void _listen() {
     _sub?.cancel();
     _loading = true;

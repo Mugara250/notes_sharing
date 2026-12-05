@@ -52,6 +52,14 @@ class NotesState extends ChangeNotifier {
     return list;
   }
 
+  /// A note by id (hidden or not), or null if it does not exist (any more).
+  RankedNote? rankedNote(String id) {
+    for (final r in _ranked) {
+      if (r.note.id == id) return r;
+    }
+    return null;
+  }
+
   void _listen() {
     for (final s in _subs) {
       s.cancel();

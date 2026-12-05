@@ -40,4 +40,54 @@ class NoteRepository {
         .map((s) => s.docs.map((d) => Report.fromMap(d.data())).toList())
         .handleError((Object e) => throw DataFailure.from(e));
   }
+
+  Future<void> addNote({
+    required String courseId,
+    required String authorId,
+    required String authorName,
+    required int week,
+    required String title,
+    required String body,
+    required List<String> imageUrls,
+  }) async {
+    try {
+      await _db.collection('notes').add({
+        'courseId': courseId,
+        'authorId': authorId,
+        'authorName': authorName,
+        'week': week,
+        'title': title,
+        'body': body,
+        'imageUrls': imageUrls,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      throw DataFailure.from(e);
+    }
+  }
+
+  Future<void> updateNote(
+    String id, {
+    required int week,
+    required String title,
+    required String body,
+  }) async {
+    try {
+      await _db.collection('notes').doc(id).update({
+        'week': week,
+        'title': title,
+        'body': body,
+      });
+    } catch (e) {
+      throw DataFailure.from(e);
+    }
+  }
+
+  Future<void> deleteNote(String id) async {
+    try {
+      await _db.collection('notes').doc(id).delete();
+    } catch (e) {
+      throw DataFailure.from(e);
+    }
+  }
 }

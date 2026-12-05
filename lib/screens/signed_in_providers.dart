@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 
 import '../repositories/course_repository.dart';
 import '../repositories/note_repository.dart';
+import '../repositories/photo_repository.dart';
 import '../state/auth_state.dart';
 import '../state/course_state.dart';
+import '../state/note_editor_state.dart';
 import '../state/notes_state.dart';
 
 /// Provides the Firestore-backed state while a user is signed in.
@@ -54,6 +56,12 @@ class _SignedInProvidersState extends State<SignedInProviders> {
             ),
             ChangeNotifierProvider(
               create: (c) => NotesState(c.read<NoteRepository>()),
+            ),
+            ChangeNotifierProvider(
+              create: (c) => NoteEditorState(
+                c.read<NoteRepository>(),
+                c.read<PhotoRepository>(),
+              ),
             ),
           ],
           child: child,

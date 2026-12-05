@@ -1,0 +1,260 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../models/note.dart';
+import '../models/ranked_note.dart';
+import '../state/auth_state.dart';
+import '../state/course_state.dart';
+import '../state/note_editor_state.dart';
+import '../state/notes_state.dart';
+import '../theme/spacing.dart';
+import '../widgets/empty_view.dart';
+import '../widgets/error_view.dart';
+import '../widgets/loading_view.dart';
+import '../widgets/star_rating.dart';
+import 'photo_viewer_screen.dart';
+import 'share_note_screen.dart';
+
+/// Live view of one note, looked up by id so edits show up immediately.
+class NoteDetailScreen extends StatelessWidget {
+  const NoteDetailScreen({super.key, required this.noteId});
+
+  final String noteId;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<NotesState>();
+    final ranked = state.rankedNote(noteId);
+    final uid = context.read<AuthState>().currentUser?.uid;
+    final isAuthor = ranked != null && ranked.note.authorId == uid;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Note'),
+        actions: [
+          if (isAuthor) ...[
+            IconButton(
+              tooltip: 'Edit',
+              icon: const Icon(Icons.edit_rounded),
+              onPressed: () => _edit(context, ranked.note),
+            ),
+            IconButton(
+              tooltip: 'Delete',
+              icon: const Icon(Icons.delete_rounded),
+              onPressed: () => _delete(context, ranked.note),
+            ),
+          ],
+        ],
+      ),
+      body: _body(context, state, ranked),
+    );
+  }
+
+  Widget _body(BuildContext context, NotesState state, RankedNote? ranked) {
+    if (state.loading) return const LoadingView();
+    if (state.error != null) {
+      return ErrorView(message: state.error!, onRetry: state.retry);
+    }
+    if (ranked == null) {
+      return const EmptyView(
+        icon: Icons.note_alt_rounded,
+        message: 'This note is no longer available.',
+      );
+    }
+    return _Content(ranked: ranked);
+  }
+
+  Future<void> _edit(BuildContext context, Note note) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => ShareNoteScreen(editing: note)),
+    );
+    if (saved == true && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Note updated.')));
+    }
+  }
+
+  Future<void> _delete(BuildContext context, Note note) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete this note?'),
+        content: const Text('This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final error = await context.read<NoteEditorState>().delete(note.id);
+    messenger.hideCurrentSnackBar();
+    if (error != null) {
+      messenger.showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    if (navigator.canPop()) navigator.pop();
+    messenger.showSnackBar(const SnackBar(content: Text('Note deleted.')));
+  }
+}
+
+class _Content extends StatelessWidget {
+  const _Content({required this.ranked});
+
+  final RankedNote ranked;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final note = ranked.note;
+    final course = context.read<CourseState>().byId(note.courseId);
+    final date = MaterialLocalizations.of(context)
+        .formatMediumDate(note.createdAt);
+
+    return ListView(
+      padding: const EdgeInsets.all(Spacing.lg),
+      children: [
+        if (note.imageUrls.isNotEmpty) ...[
+          _Gallery(urls: note.imageUrls),
+          const SizedBox(height: Spacing.lg),
+        ],
+        Text(note.title, style: theme.textTheme.headlineSmall),
+        const SizedBox(height: Spacing.sm),
+        Text(
+          [if (course != null) course.code, 'Week ${note.week}'].join(' · '),
+          style: theme.textTheme.bodyMedium?.copyWith(color: scheme.primary),
+        ),
+        const SizedBox(height: Spacing.xs),
+        Row(
+          children: [
+            Icon(
+              Icons.person_rounded,
+              size: Spacing.lg + Spacing.xs,
+              color: scheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: Spacing.xs),
+            Expanded(
+              child: Text(
+                '${note.authorName} · $date',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Spacing.md),
+        Row(
+          children: [
+            StarRating(value: ranked.average, size: 24),
+            const SizedBox(width: Spacing.sm),
+            Text(
+              ranked.count == 0
+                  ? 'No ratings yet'
+                  : '${ranked.average.toStringAsFixed(1)} (${ranked.count})',
+              style: theme.textTheme.labelLarge,
+            ),
+          ],
+        ),
+        const SizedBox(height: Spacing.xl),
+        SelectableText(note.body, style: theme.textTheme.bodyLarge),
+      ],
+    );
+  }
+}
+
+class _Gallery extends StatefulWidget {
+  const _Gallery({required this.urls});
+
+  final List<String> urls;
+
+  @override
+  State<_Gallery> createState() => _GalleryState();
+}
+
+class _GalleryState extends State<_Gallery> {
+  final _controller = PageController();
+  int _page = 0; // ephemeral
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(Spacing.lg),
+          child: SizedBox(
+            height: 260,
+            child: PageView.builder(
+              controller: _controller,
+              itemCount: widget.urls.length,
+              onPageChanged: (i) => setState(() => _page = i),
+              itemBuilder: (context, i) => GestureDetector(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        PhotoViewerScreen(urls: widget.urls, initialIndex: i),
+                  ),
+                ),
+                child: CachedNetworkImage(
+                  imageUrl: widget.urls[i],
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  placeholder: (_, _) =>
+                      ColoredBox(color: scheme.surfaceContainerHighest),
+                  errorWidget: (_, _, _) => ColoredBox(
+                    color: scheme.surfaceContainerHighest,
+                    child: Icon(
+                      Icons.broken_image_rounded,
+                      color: scheme.outline,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (widget.urls.length > 1) ...[
+          const SizedBox(height: Spacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < widget.urls.length; i++)
+                Container(
+                  width: Spacing.sm,
+                  height: Spacing.sm,
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: Spacing.xs / 2,
+                  ),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i == _page ? scheme.primary : scheme.outlineVariant,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}

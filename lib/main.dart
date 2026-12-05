@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/course_repository.dart';
 import 'repositories/note_repository.dart';
+import 'repositories/photo_repository.dart';
 import 'screens/auth_gate.dart';
 import 'screens/signed_in_providers.dart';
 import 'state/auth_state.dart';
@@ -27,6 +28,7 @@ class NotesSharingApp extends StatelessWidget {
         Provider<AuthRepository>(create: (_) => AuthRepository()),
         Provider<CourseRepository>(create: (_) => CourseRepository()),
         Provider<NoteRepository>(create: (_) => NoteRepository()),
+        Provider<PhotoRepository>(create: (_) => PhotoRepository()),
         ChangeNotifierProvider<AuthState>(
           create: (c) => AuthState(c.read<AuthRepository>()),
         ),

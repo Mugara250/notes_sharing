@@ -9,6 +9,8 @@ import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/note_card.dart';
 import '../widgets/section_header.dart';
+import 'note_detail_screen.dart';
+import 'share_note_screen.dart';
 
 class CourseNotesScreen extends StatefulWidget {
   const CourseNotesScreen({super.key, required this.course});
@@ -23,11 +25,27 @@ class _CourseNotesScreenState extends State<CourseNotesScreen> {
   static const _weeks = 20;
   int? _week; // ephemeral filter; null = all weeks
 
+  Future<void> _share() async {
+    final shared = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => ShareNoteScreen(course: widget.course)),
+    );
+    if (shared == true && mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Note shared!')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<NotesState>();
     return Scaffold(
       appBar: AppBar(title: Text(widget.course.code)),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _share,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Share note'),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -96,7 +114,12 @@ class _CourseNotesScreenState extends State<CourseNotesScreen> {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.all(Spacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.lg,
+        Spacing.lg,
+        Spacing.lg,
+        Spacing.xxl * 3,
+      ),
       itemCount: notes.length,
       separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
       itemBuilder: (context, i) {
@@ -109,6 +132,11 @@ class _CourseNotesScreenState extends State<CourseNotesScreen> {
           average: r.average,
           ratingCount: r.count,
           thumbnailUrl: r.note.firstImageUrl,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => NoteDetailScreen(noteId: r.note.id),
+            ),
+          ),
         );
       },
     );

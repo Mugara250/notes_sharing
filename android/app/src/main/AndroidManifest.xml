@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Camera is optional: image_picker launches the system camera app, so no
+         CAMERA permission is needed (declaring it would force a runtime grant). -->
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
         android:label="NoteRise"
         android:name="${applicationName}"
