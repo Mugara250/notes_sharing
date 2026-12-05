@@ -8,6 +8,7 @@ import 'repositories/note_repository.dart';
 import 'screens/auth_gate.dart';
 import 'screens/signed_in_providers.dart';
 import 'state/auth_state.dart';
+import 'theme/app_brand.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -31,7 +32,7 @@ class NotesSharingApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp(
-        title: 'Notes Sharing',
+        title: AppBrand.name,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.system,

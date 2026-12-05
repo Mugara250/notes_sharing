@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../state/auth_state.dart';
 import '../theme/spacing.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/brand_header.dart';
 import '../widgets/primary_button.dart';
 
 /// Login / sign-up. AuthGate swaps this out once a user is signed in.
@@ -55,7 +56,6 @@ class _AuthScreenState extends State<AuthScreen> {
     final theme = Theme.of(context);
     final busy = context.select<AuthState, bool>((a) => a.busy);
     return Scaffold(
-      appBar: AppBar(title: const Text('Notes Sharing')),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -68,21 +68,17 @@ class _AuthScreenState extends State<AuthScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      Icons.menu_book_rounded,
-                      size: Spacing.xxl * 2,
-                      color: theme.colorScheme.primary,
-                    ),
-                    const SizedBox(height: Spacing.lg),
+                    const BrandHeader(),
+                    const SizedBox(height: Spacing.xl),
                     Text(
                       _signUp ? 'Create your account' : 'Welcome back',
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineSmall,
+                      style: theme.textTheme.titleLarge,
                     ),
                     const SizedBox(height: Spacing.xs),
                     Text(
                       _signUp
-                          ? 'Share and discover lecture notes.'
+                          ? 'Join to share and discover lecture notes.'
                           : 'Log in to see your course notes.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
