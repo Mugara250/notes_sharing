@@ -1,8 +1,11 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import 'repositories/auth_repository.dart';
+import 'screens/auth_gate.dart';
+import 'state/auth_state.dart';
 import 'theme/app_theme.dart';
-import 'widgets/empty_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,17 +18,19 @@ class NotesSharingApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Notes Sharing',
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Notes Sharing')),
-        body: const EmptyView(
-          icon: Icons.menu_book_rounded,
-          message: 'Nothing here yet.',
+    return MultiProvider(
+      providers: [
+        Provider<AuthRepository>(create: (_) => AuthRepository()),
+        ChangeNotifierProvider<AuthState>(
+          create: (c) => AuthState(c.read<AuthRepository>()),
         ),
+      ],
+      child: MaterialApp(
+        title: 'Notes Sharing',
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
+        home: const AuthGate(),
       ),
     );
   }
