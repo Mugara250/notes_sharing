@@ -6,13 +6,13 @@ import '../models/note.dart';
 import '../models/ranked_note.dart';
 import '../state/auth_state.dart';
 import '../state/course_state.dart';
-import '../state/note_editor_state.dart';
 import '../state/notes_state.dart';
 import '../theme/spacing.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/star_rating.dart';
+import 'note_actions.dart';
 import 'photo_viewer_screen.dart';
 import 'report_dialog.dart';
 import 'share_note_screen.dart';
@@ -129,37 +129,9 @@ class NoteDetailScreen extends StatelessWidget {
   }
 
   Future<void> _delete(BuildContext context, Note note) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete this note?'),
-        content: const Text('This cannot be undone.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(ctx).colorScheme.error,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final error = await context.read<NoteEditorState>().delete(note.id);
-    messenger.hideCurrentSnackBar();
-    if (error != null) {
-      messenger.showSnackBar(SnackBar(content: Text(error)));
-      return;
-    }
-    if (navigator.canPop()) navigator.pop();
-    messenger.showSnackBar(const SnackBar(content: Text('Note deleted.')));
+    final deleted = await confirmAndDeleteNote(context, note);
+    if (deleted && navigator.canPop()) navigator.pop();
   }
 }
 

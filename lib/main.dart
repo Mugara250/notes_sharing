@@ -9,6 +9,7 @@ import 'repositories/photo_repository.dart';
 import 'screens/auth_gate.dart';
 import 'screens/signed_in_providers.dart';
 import 'state/auth_state.dart';
+import 'state/theme_state.dart';
 import 'theme/app_brand.dart';
 import 'theme/app_theme.dart';
 
@@ -29,17 +30,20 @@ class NotesSharingApp extends StatelessWidget {
         Provider<CourseRepository>(create: (_) => CourseRepository()),
         Provider<NoteRepository>(create: (_) => NoteRepository()),
         Provider<PhotoRepository>(create: (_) => PhotoRepository()),
+        ChangeNotifierProvider<ThemeState>(create: (_) => ThemeState()),
         ChangeNotifierProvider<AuthState>(
           create: (c) => AuthState(c.read<AuthRepository>()),
         ),
       ],
-      child: MaterialApp(
-        title: AppBrand.name,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.system,
-        builder: (context, child) => SignedInProviders(child: child),
-        home: const AuthGate(),
+      child: Consumer<ThemeState>(
+        builder: (context, theme, _) => MaterialApp(
+          title: AppBrand.name,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: theme.mode,
+          builder: (context, child) => SignedInProviders(child: child),
+          home: const AuthGate(),
+        ),
       ),
     );
   }

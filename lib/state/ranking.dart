@@ -55,3 +55,11 @@ List<RankedNote> rankNotes(
       }(),
   ];
 }
+
+/// Case-insensitive match on title or body. An empty query matches all.
+bool noteMatches(Note note, String query) {
+  final q = query.trim().toLowerCase();
+  if (q.isEmpty) return true;
+  return note.title.toLowerCase().contains(q) ||
+      note.body.toLowerCase().contains(q);
+}

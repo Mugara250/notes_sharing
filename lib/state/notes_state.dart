@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../models/contributor.dart';
 import '../models/note.dart';
 import '../models/ranked_note.dart';
 import '../models/rating.dart';
@@ -58,6 +59,57 @@ class NotesState extends ChangeNotifier {
 
   /// All non-hidden notes across all courses, best score first.
   List<RankedNote> get topNotes => _bestFirst(_ranked.where((r) => !r.hidden));
+
+  /// Non-hidden notes matching [query] (title or body), best score first.
+  List<RankedNote> searchNotes(String query) =>
+      topNotes.where((r) => noteMatches(r.note, query)).toList();
+
+  /// Top notes matching [query], each with its real position in the ranking.
+  List<({int rank, RankedNote ranked})> topNotesMatching(String query) {
+    final all = topNotes;
+    return [
+      for (var i = 0; i < all.length; i++)
+        if (noteMatches(all[i].note, query)) (rank: i + 1, ranked: all[i]),
+    ];
+  }
+
+  /// 10 points per visible note shared (notes hidden by reports earn
+  /// nothing). Computed, never saved.
+  static const int pointsPerNote = 10;
+
+  int pointsFor(String userId) =>
+      _ranked.where((r) => !r.hidden && r.note.authorId == userId).length *
+      pointsPerNote;
+
+  /// Users with the most points, computed from the notes stream.
+  List<Contributor> topContributors({int limit = 10}) {
+    final counts = <String, int>{};
+    final names = <String, String>{};
+    final newest = <String, DateTime>{};
+    for (final n in _ranked.where((r) => !r.hidden).map((r) => r.note)) {
+      counts[n.authorId] = (counts[n.authorId] ?? 0) + 1;
+      final seen = newest[n.authorId];
+      if (seen == null || n.createdAt.isAfter(seen)) {
+        newest[n.authorId] = n.createdAt;
+        names[n.authorId] = n.authorName; // latest name wins
+      }
+    }
+    final list =
+        [
+          for (final e in counts.entries)
+            Contributor(
+              userId: e.key,
+              name: names[e.key] ?? 'Student',
+              points: e.value * pointsPerNote,
+            ),
+        ]..sort((a, b) {
+          final byPoints = b.points.compareTo(a.points);
+          return byPoints != 0
+              ? byPoints
+              : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+        });
+    return list.take(limit).toList();
+  }
 
   /// Every note by [authorId], hidden or not, newest first.
   List<RankedNote> notesByAuthor(String authorId) {

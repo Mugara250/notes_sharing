@@ -8,10 +8,18 @@ import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/note_card.dart';
+import '../widgets/search_field.dart';
 import 'note_detail_screen.dart';
 
-class TopNotesScreen extends StatelessWidget {
+class TopNotesScreen extends StatefulWidget {
   const TopNotesScreen({super.key});
+
+  @override
+  State<TopNotesScreen> createState() => _TopNotesScreenState();
+}
+
+class _TopNotesScreenState extends State<TopNotesScreen> {
+  String _query = ''; // ephemeral, already debounced by SearchField
 
   void _showInfo(BuildContext context) {
     showDialog<void>(
@@ -51,7 +59,20 @@ class TopNotesScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: _body(context, state, courses),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.lg,
+              Spacing.sm,
+              Spacing.lg,
+              Spacing.sm,
+            ),
+            child: SearchField(onChanged: (q) => setState(() => _query = q)),
+          ),
+          Expanded(child: _body(context, state, courses)),
+        ],
+      ),
     );
   }
 
@@ -60,11 +81,17 @@ class TopNotesScreen extends StatelessWidget {
     if (state.error != null) {
       return ErrorView(message: state.error!, onRetry: state.retry);
     }
-    final notes = state.topNotes;
-    if (notes.isEmpty) {
+    if (state.topNotes.isEmpty) {
       return const EmptyView(
         icon: Icons.emoji_events_rounded,
         message: 'No notes have been shared yet. Share one from a course!',
+      );
+    }
+    final notes = state.topNotesMatching(_query);
+    if (notes.isEmpty) {
+      return const EmptyView(
+        icon: Icons.search_off_rounded,
+        message: 'No notes match your search',
       );
     }
     return ListView.separated(
@@ -72,9 +99,9 @@ class TopNotesScreen extends StatelessWidget {
       itemCount: notes.length,
       separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
       itemBuilder: (context, i) {
-        final r = notes[i];
+        final r = notes[i].ranked;
         return NoteCard(
-          rank: i + 1,
+          rank: notes[i].rank,
           title: r.note.title,
           course: courses.byId(r.note.courseId)?.code ?? 'Course',
           week: r.note.week,
