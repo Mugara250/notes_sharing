@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="NoteRise poster">
+  <rect width="1200" height="630" fill="#00796B"/>
+  <circle cx="1100" cy="90" r="220" fill="#FFFFFF" fill-opacity="0.06"/>
+  <circle cx="80" cy="580" r="200" fill="#FFFFFF" fill-opacity="0.06"/>
+  <text x="600" y="235" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="150" font-weight="700" fill="#FFFFFF">NoteRise</text>
+  <text x="600" y="315" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="36" fill="#FFFFFF">Share notes. Rate them. The best rise to the top.</text>
+  <polygon points="420.0,362.0 429.4,387.1 456.1,388.3 435.2,404.9 442.3,430.7 420.0,416.0 397.7,430.7 404.8,404.9 383.9,388.3 410.6,387.1" fill="#FFB300"/>
+  <polygon points="510.0,362.0 519.4,387.1 546.1,388.3 525.2,404.9 532.3,430.7 510.0,416.0 487.7,430.7 494.8,404.9 473.9,388.3 500.6,387.1" fill="#FFB300"/>
+  <polygon points="600.0,362.0 609.4,387.1 636.1,388.3 615.2,404.9 622.3,430.7 600.0,416.0 577.7,430.7 584.8,404.9 563.9,388.3 590.6,387.1" fill="#FFB300"/>
+  <polygon points="690.0,362.0 699.4,387.1 726.1,388.3 705.2,404.9 712.3,430.7 690.0,416.0 667.7,430.7 674.8,404.9 653.9,388.3 680.6,387.1" fill="#FFB300"/>
+  <polygon points="780.0,362.0 789.4,387.1 816.1,388.3 795.2,404.9 802.3,430.7 780.0,416.0 757.7,430.7 764.8,404.9 743.9,388.3 770.6,387.1" fill="#FFB300"/>
+  <text x="600" y="560" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#FFFFFF" fill-opacity="0.9">Mobile Programming Capstone - Mbonyumugara Mushi</text>
+</svg>
