@@ -38,6 +38,7 @@ class NotesSharingApp extends StatelessWidget {
       child: Consumer<ThemeState>(
         builder: (context, theme, _) => MaterialApp(
           title: AppBrand.name,
+          debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: theme.mode,

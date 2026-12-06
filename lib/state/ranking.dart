@@ -63,3 +63,21 @@ bool noteMatches(Note note, String query) {
   return note.title.toLowerCase().contains(q) ||
       note.body.toLowerCase().contains(q);
 }
+
+/// Best first: rated notes by score, then unrated notes (newest first).
+/// An unrated note never comes before a rated one, even though its score
+/// equals the global average C.
+List<RankedNote> sortBestFirst(Iterable<RankedNote> notes) {
+  final list = notes.toList();
+  list.sort((a, b) {
+    final aRated = a.count > 0;
+    final bRated = b.count > 0;
+    if (aRated != bRated) return aRated ? -1 : 1;
+    if (aRated) {
+      final byScore = b.score.compareTo(a.score);
+      if (byScore != 0) return byScore;
+    }
+    return b.note.createdAt.compareTo(a.note.createdAt);
+  });
+  return list;
+}

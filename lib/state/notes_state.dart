@@ -34,20 +34,9 @@ class NotesState extends ChangeNotifier {
       _error == null && !(_notesLoaded && _ratingsLoaded && _reportsLoaded);
   String? get error => _error;
 
-  static List<RankedNote> _bestFirst(Iterable<RankedNote> notes) {
-    final list = notes.toList();
-    list.sort((a, b) {
-      final byScore = b.score.compareTo(a.score);
-      return byScore != 0
-          ? byScore
-          : b.note.createdAt.compareTo(a.note.createdAt);
-    });
-    return list;
-  }
-
   /// Non-hidden notes of a course, best score first, optionally for one week.
   List<RankedNote> notesForCourse(String courseId, {int? week}) {
-    return _bestFirst(
+    return sortBestFirst(
       _ranked.where(
         (r) =>
             !r.hidden &&
@@ -58,7 +47,8 @@ class NotesState extends ChangeNotifier {
   }
 
   /// All non-hidden notes across all courses, best score first.
-  List<RankedNote> get topNotes => _bestFirst(_ranked.where((r) => !r.hidden));
+  List<RankedNote> get topNotes =>
+      sortBestFirst(_ranked.where((r) => !r.hidden));
 
   /// Non-hidden notes matching [query] (title or body), best score first.
   List<RankedNote> searchNotes(String query) =>

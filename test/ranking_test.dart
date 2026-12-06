@@ -45,4 +45,25 @@ void main() {
       true,
     );
   });
+
+  test('unrated notes always come after rated ones', () {
+    // Low-rated note (avg 1) vs unrated note (score = C = 1 here too, but
+    // with a higher global C the unrated one would outscore it).
+    final ratings = [
+      const Rating(noteId: 'low', userId: 'u1', stars: 1),
+      const Rating(noteId: 'high', userId: 'u1', stars: 5),
+      const Rating(noteId: 'high', userId: 'u2', stars: 5),
+      const Rating(noteId: 'high', userId: 'u3', stars: 5),
+    ];
+    final ranked = rankNotes(
+      [note('new'), note('low'), note('high')],
+      ratings,
+      [],
+    );
+    final unrated = ranked.firstWhere((r) => r.note.id == 'new');
+    final low = ranked.firstWhere((r) => r.note.id == 'low');
+    expect(unrated.score, greaterThan(low.score)); // the bug scenario
+    final order = sortBestFirst(ranked).map((r) => r.note.id).toList();
+    expect(order, ['high', 'low', 'new']);
+  });
 }
